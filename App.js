@@ -1,20 +1,57 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import "react-native-gesture-handler";
+import React from "react";
+import { NavigationContainer } from "@react-navigation/native";
+import { createNativeStackNavigator } from "@react-navigation/native-stack"; 
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
 
-export default function App() {
+import LoginScreen from "./screens/LoginScreen";
+import DashboardScreen from "./screens/DashboardScreen";
+import LoadingScreen from "./screens/LoadingScreen";
+import ProfileScreen from "./screens/ProfileScreen";
+import ServicesScreen from "./screens/ServicesScreen";
+import GalleryScreen from "./screens/GalleryScreen";
+import LocationScreen from "./screens/LocationScreen";
+import SocialsScreen from "./screens/SocialsScreen";
+import { Platform } from "react-native";
+
+import { ToastContainer } from "react-toastify";
+import Toast from "react-native-toast-message";
+import "react-toastify/dist/ReactToastify.css";
+
+const Stack = createNativeStackNavigator();
+
+function RootNavigator() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <LoadingScreen />;
+  }
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <Stack.Navigator>
+      {user ? (
+        <>
+          <Stack.Screen name="Dashboard" component={DashboardScreen} />
+          <Stack.Screen name="Profile" component={ProfileScreen} />
+          <Stack.Screen name="Socials" component={SocialsScreen} />
+          <Stack.Screen name="Services" component={ServicesScreen} />
+          <Stack.Screen name="Gallery" component={GalleryScreen} />
+          <Stack.Screen name="Location" component={LocationScreen} />
+        </>
+      ) : (
+        <Stack.Screen name="Login" component={LoginScreen} />
+      )}
+    </Stack.Navigator>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+  return (
+    <AuthProvider>
+      <NavigationContainer>
+        <RootNavigator />
+      </NavigationContainer>
+      {Platform.OS === "web" ? <ToastContainer position="bottom-center" /> : <Toast />}
+    </AuthProvider>
+  );
+}
